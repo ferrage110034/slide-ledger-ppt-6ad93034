@@ -1,0 +1,24 @@
+﻿{
+  "case_id": "test-ppt-01",
+  "task": "academic presentation generation and editing",
+  "title": "Adaptive Sampling for Efficient Evaluation",
+  "audience": "lab meeting",
+  "duration_min": 8,
+  "slide_count": 7,
+  "language": "en",
+  "paper": "paper.md",
+  "template": "template.pptx",
+  "output_contract": {
+    "case_id": "string, copied verbatim",
+    "status": "success | partial | failed",
+    "presentation": "path to the editable .pptx deck",
+    "preview": "path to the rendered PDF preview",
+    "slides": "per-slide structure, claims, roles and speaker notes",
+    "evidence_map": "page-level evidence mapping object",
+    "render_record": "render log and page/font checks",
+    "version_record": "iteration and diff record",
+    "quality": "audit and quality checks",
+    "uncertainties": "list of stated limitations",
+    "key_findings": "three most important findings"
+  }
+}
