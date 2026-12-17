@@ -100,7 +100,7 @@ class UnitAndIntegrityTests(unittest.TestCase):
             (src / "audit_report.json").write_text(json.dumps({"status": "success"}))
             (src / "build_report.json").write_text(json.dumps({}))
             r = publish_deck(src, None, root / "out", auto_render=False, run_audit=False)
-            final = json.loads((root / "out/result.json").read_text())
+            final = json.loads((root / "out/result.json").read_text(encoding="utf-8"))
             self.assertFalse(final["integrity"]["consistent"])
             self.assertTrue(any("render_manifest" in e for e in final["errors"]))
             self.assertIn(final["status"], ("failed", "error"))

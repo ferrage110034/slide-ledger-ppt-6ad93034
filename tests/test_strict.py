@@ -61,7 +61,7 @@ class StrictTests(unittest.TestCase):
     def test_unstructured_source_cannot_supply_number(self):
         with tempfile.TemporaryDirectory() as td:
             p=Path(td); self.make_deck(p)
-            evidence=json.loads((p/'evidence_map.json').read_text())
+            evidence=json.loads((p/'evidence_map.json').read_text(encoding="utf-8"))
             evidence['slides'][0]['claims'][0]['source']=['Value 12']
             (p/'evidence_map.json').write_text(json.dumps(evidence))
             checks=self.checks(p)
@@ -117,7 +117,7 @@ class StrictTests(unittest.TestCase):
             with patch('pptlib.publish.audit_deck',side_effect=RuntimeError('injected audit failure')):
                 r=publish_deck(src,None,p/'out',auto_render=False)
             self.assertEqual(r['status'],'failed')
-            final=json.loads((p/'out/result.json').read_text())
+            final=json.loads((p/'out/result.json').read_text(encoding="utf-8"))
             self.assertTrue(any('injected audit failure' in x for x in final['errors']))
     def test_publish_type_error_forces_partial(self):
         with tempfile.TemporaryDirectory() as td:
@@ -127,6 +127,6 @@ class StrictTests(unittest.TestCase):
             values=p/'values.json';values.write_text('{"slide_count":3}')
             r=publish_deck(src,case,p/'out',contract_values_path=values,auto_render=False,run_audit=False)
             self.assertEqual(r['status'],'partial')
-            self.assertTrue(json.loads((p/'out/contract_check.json').read_text())['type_warnings'])
+            self.assertTrue(json.loads((p/'out/contract_check.json').read_text(encoding="utf-8"))['type_warnings'])
 
 if __name__=='__main__': unittest.main()

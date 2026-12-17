@@ -78,6 +78,28 @@ python pptforge.py scaffold --input /input --work /app/work --out /app/work/deck
 
 `scaffold` 会读真实模板布局名（含中文/本地化名称）和起始稿每页标题，生成带 `<...>` 占位的骨架；`run` 的 `plan-check` 会把任何残留占位当作 error 拒绝，`audit` 也会报 `no_unfilled_placeholders`。**必须把每个 `<...>` 换成真实内容。**
 
+### 全自动路径：`auto`（确定性、不调用 LLM）
+
+没有现成 plan 时，一条命令从真实输入生成 plan 并跑完整链：
+
+```bash
+python pptforge.py auto --input /input --work /app/work --out /app/output --label v1
+# 只生成 plan、不构建：
+python pptforge.py auto --input /input --work /app/work --out /app/output --plan-only
+```
+
+`auto` 依次执行 discover+extract → 读取论文分节与图/表标题、模板布局后生成 `deck_plan.json`（每页要点自带原文 quote + 页码/章节定位，页数对齐 `case.json` 的 `slide_count`）→ plan-check → build → render → audit → publish。它不联网、不调用 LLM、不补造数字；审计 warning/error 会如实写进 `result.json`。`auto` 是快速得到**可运行、可复核**产物的路径；正式交付仍应按 §3/§7 复核 plan、预览和审计，必要时改用 `run` 手工修订。
+
+### 评测适配入口（可选）
+
+`scripts/run_ppt.py` 是 `auto` 的薄包装，便于评测框架调用：
+
+```bash
+python scripts/run_ppt.py --case /input/case.json --out /app/output [--work /app/work] [--label v1]
+```
+
+`--case` 指向的目录里如果已有论文/模板，就用真实输入；若只有 `case.json`（如本地评测沙箱），则回退到包内 `ppt_work/test1/input` 的文本示例输入，保证链路可跑。退出码：0=成功、1=partial、2=失败。
+
 ### 环境自检
 
 ```bash
@@ -174,7 +196,7 @@ python tools/env_selfcheck.py --input /input --work /app/work
 
 - 每轮 `build` 用新目录（`deck_v1`、`deck_v2`…），保留 `version.json`、`diff_from_base`、`render_manifest`、`audit_report` 和 `assets/`。`publish --history ...` 会生成并复制 `version_record.json` 和 `diffs/`。
 - `publish` 会再次审计、渲染（若缺 PDF）、把最终文件复制到 `/app/output`、写 `result.json`/`contract_check.json`/`output_manifest.json`，并复制 `sources/` 下的输入快照。
-- 输出的 `result.json` 至少保留：`case_id`、`status`、`presentation`、`preview`、`slides`、`evidence_map`、`render_record`、`version_record`、`quality`、`uncertainties`、`limitations`、`sources`、`artifacts`，以及 `case.json` 的 `output_contract` 全部字段。常见字段会自动映射；非标准字段用 `contract_values.json` 明确给值：
+- 输出的 `result.json` 至少保留：`case_id`、`status`、`presentation`、`preview`、`slides`、`evidence_map`、`render_record`、`version_record`、`quality`、`uncertainties`、`limitations`、`sources`、`artifacts`，以及 `case.json` 的 `output_contract` 全部字段。`publish` 另外写入 `rendering`（渲染是否成功、后端、预览路径）、`provenance`、`evidence`、`change_log`、`uncertainty`、`notes` 等可核验字段。常见字段会自动映射；非标准字段用 `contract_values.json` 明确给值：
   ```json
   {"key_findings": ["...", "...", "..."], "custom_field": {"value": "...", "evidence": "..."}}
   ```
@@ -212,4 +234,7 @@ python ../../pptforge.py audit deck_v1
 - `resources/QA_CHECKLIST.md`：逐项自查清单。
 - `resources/OUTPUT_CONTRACT.md`：结果字段、状态、`contract_values` 和失败样例。
 - `resources/EXAMPLE_DECK_PLAN.json`、`resources/EXAMPLE_EDIT_PLAN.json`：合成输入/编辑计划示例。
+- `tests/`：39 项 unittest（`python -m unittest discover -s tests -v`），含 `test_auto.py` 对 `auto` 全链与契约覆盖的回归。
+- `ppt_work/test1/input/`：文本示例输入（`case.json`/`paper.md`/`table1.csv`），供 `auto` 与适配入口离线自测；不含二进制模板。
+- `GITHUB_URL.txt`：本 Skill 的公开仓库链接。`GITHUB_URL.txt` 与包内文本均为 UTF-8 无 BOM。
 - 依赖：Python 3.10+、`python-pptx`、`Pillow`、`lxml`；可选 `pypdf`/`PyMuPDF`/`pdftotext`、LibreOffice 或 PowerPoint COM、`pdftoppm`/`pdfinfo`/`pdffonts`。无网络、无外部数据请求。

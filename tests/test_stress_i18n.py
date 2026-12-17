@@ -60,7 +60,7 @@ class StressTests(unittest.TestCase):
             (root / "plan.json").write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
             result = build_deck(root / "plan.json", root / "deck", input_dir=root)
             self.assertEqual(result["slide_count"], 1)
-            report = json.loads((root / "deck" / "build_report.json").read_text())
+            report = json.loads((root / "deck" / "build_report.json").read_text(encoding="utf-8"))
             body_sizes = [s for rec in report["fit_records"]
                           if isinstance(rec.get("fit"), dict)
                           and rec.get("role") in ("body", "title", "subtitle", "blocktitle")

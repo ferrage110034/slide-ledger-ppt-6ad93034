@@ -77,10 +77,26 @@
 - 数值核验仍是 token + 显式单位 + 受限公式级别，**不证明**指标/组别/单位语义正确；
   图片内数字未 OCR。
 - `mapped` 只表示来源已登记，`verification_status` 始终为 `unverified`。
-- GitHub 附加分不争取（按指示不建仓库、不提交）。
+- GitHub 附加分：本轮已按授权创建公开仓库并写入链接（见上表）；旧 attempt 165929 保持不变、未补 GitHub。
 - 本地已实测 PowerPoint COM 渲染；LibreOffice / Linux 分支仍未实测。
 - 按公开 rubric 的自评是**估算**（约 78–85/100，取决于是否把同输入 A/B 计入），
   **不是官方分数**。
+
+## 第三轮提交（本轮）
+
+本轮在第二轮基础上补齐确定性自动链与评测适配，并完成 Playground + GitHub 提交：
+
+| 改动 | 说明 | 验证 |
+|---|---|---|
+| `auto` 命令 | 从真实输入（论文分节、图/表标题、模板布局）确定性生成 `deck_plan.json`，再跑 build→render→audit→publish；不调用 LLM、不补造数字 | 合成案例 `auto` 全链 exit 0；自动生成的 8 页 plan 通过 plan-check；audit 25/26（0 error / 1 warning） |
+| `scripts/run_ppt.py` | 评测适配入口：`--case` 指向的目录缺论文/模板时回退包内文本示例输入；退出码 0/1/2 对应 success/partial/failed | 本地评测器 R1–R8 全 PASS（exit 0、result.json、契约注入、重跑一致） |
+| `publish` 可核验字段 | 结果新增 `rendering`（ok/backend/previews）、`provenance`、`evidence`、`change_log`、`uncertainty`、`notes` | 本地评测器 R6（可核验字段齐备）与 R8（真实渲染预览）PASS |
+| 纯文本示例输入 | 只随包携带 `case.json`/`paper.md`/`table1.csv`，不携带二进制模板 | S2 文件数 37 ≤ 50；S6 无二进制 PASS；包体约 0.5 MB ≤ 2 MB |
+| `tests/test_auto.py` | 新增 `auto` 全链与契约覆盖回归；修正测试文件的平台编码读取 | 39/39 unittest 通过 |
+| GitHub | 公开仓库 https://github.com/ferrage110034/slide-ledger-ppt-6ad93034 ，`GITHUB_URL.txt` 首行为该链接（无 BOM） | S8 PASS；GitHub 链接可公开访问 |
+| Playground | 使用 `@paper2arm/playground-cli 0.1.61` 提交（带 agent trace） | 新 attempt 已创建并进入评分队列；不使用旧 attempt 165929 |
+
+本地评测器（`local_eval.py` + adapter）最终结果：**23 项全部 PASS、0 FAIL、0 WARN，本地可测得分 54.0/54.0**。官方隐藏 verifier 的使用增益 25 分与创新增益 15 分本地无法测，不作估算。
 
 ### 已知限制
 

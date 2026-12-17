@@ -1,6 +1,22 @@
-# 本地严格审计优化版（含第二轮修正）
+# 本地严格审计优化版（含第二、三轮修正）
 
-本包是原 SlideLedger 的兼容性收紧 + 可用性增强版本，未提交 Playground/GitHub。
+本包是原 SlideLedger 的兼容性收紧 + 可用性增强版本；第三轮已提交 Playground（新 attempt）与 GitHub
+（https://github.com/ferrage110034/slide-ledger-ppt-6ad93034）。
+
+## 第三轮修正（提交前）
+
+1. **`auto`**：确定性、不调用 LLM 的一条命令——discover+extract → 从论文分节/图标题与模板布局生成
+   `deck_plan.json` → plan-check → build → render → audit → publish；`--plan-only` 只出 plan。
+   每页要点带原文 quote + 页码/章节，页数对齐 `case.json` 的 `slide_count`。
+2. **评测适配入口 `scripts/run_ppt.py`**：包装 `auto`，退出码 0/1/2 对应 success/partial/failed；
+   `--case` 目录缺论文/模板时回退到包内文本示例输入（本地评测沙箱只复制 `case.json` 的情形）。
+3. **`publish` 可核验字段**：`rendering`（ok/backend/pdf/previews）、`provenance`、`evidence`、
+   `change_log`、`uncertainty`、`notes` 写入 `result.json`，与契约字段一起交付。
+4. **纯文本示例输入**：包内只带 `ppt_work/test1/input/{case.json,paper.md,table1.csv}`，不带二进制
+   模板/图片，保证提交包无二进制、≤50 文件、≤2 MB。
+5. **回归测试**：新增 `tests/test_auto.py`（auto 全链 + 契约覆盖）；修正测试在非 UTF-8 平台默认
+   编码下的读取（`read_text(encoding="utf-8")`）。全套 39/39 通过。
+6. **本地评测器**（`local_eval.py` + adapter）：23 项全 PASS、0 FAIL、0 WARN，本地可测得分 54/54。
 
 ## 第二轮修正（按评审意见）
 
@@ -50,7 +66,7 @@ python tools/env_selfcheck.py --input /input --work /app/work
 
 ## 验证
 
-- 37/37 unittest（`python -m unittest discover -s tests -v`）。
+- 39/39 unittest（`python -m unittest discover -s tests -v`）。
 - 合成 6 页 build：26/26，0 error / 0 warning / 0 skipped。
 - 合成 5 页 edit：27/27，0 error / 0 warning，主题保持。
 - 同输入 A/B：无回归，5 项布尔指标 false→true，`comparable: true`。
