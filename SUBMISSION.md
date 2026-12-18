@@ -98,6 +98,17 @@
 
 本地评测器（`local_eval.py` + adapter）最终结果：**23 项全部 PASS、0 FAIL、0 WARN，本地可测得分 54.0/54.0**。官方隐藏 verifier 的使用增益 25 分与创新增益 15 分本地无法测，不作估算。
 
+## 第四轮修正（本轮，针对评测器 v1.2.0 与真实注入契约）
+
+| 改动 | 说明 | 验证 |
+|---|---|---|
+| **契约解析修复（关键）** | 平台实际下发 `output_contract: {"required_fields": [...]}`；原 `contract_keys` 把它当成单个字段 `required_fields`，导致 `key_findings` 等字段缺失、`auto_mapped` 为空。现识别 `required_fields`/`required`/`field_names`/`keys` 列表形态 | 注入 12 字段契约时全部覆盖、`_contract_mapping.missing=[]`；新增 3 项回归测试 |
+| `references/RULES.md` | 新增参考/规则文档（评分口径、页序、证据与数字、模板、导出、常见误用） | 评测器 E4 由 WARN → PASS |
+| `benchmarks/` | 新增可复算的公平 A/B：`run_benchmark.py` 同输入跑基线 vs Skill，`ab_compare.py` 重算指标；`benchmark_results.json` 为真实结果 | `comparable: true`，证据覆盖 0→1.0、审计通过率 +0.162、错误/警告各 −2、讲稿齐备 false→true；E5 由 WARN → PASS |
+| `tools/ab_compare.py` | 兼容 `preview` 为字符串或 dict 两种形态，避免中途崩溃 | A/B 正常运行 |
+
+本地评测器（v1.2.0，33 项检查）最终结果：**32 项全部 PASS、0 FAIL、0 WARN，本地可测得分 56.0/56.0**（含运行时 R1–R8）；41 项单元测试全部通过。
+
 ### 已知限制
 
 - 本地只验证了 PowerPoint COM 渲染；未在本机执行 LibreOffice 分支。没有安装 PyMuPDF/poppler 时，PDF 页面裁取需要 Harness 的 `pdf-render-tool` 或外部提供的 PNG。

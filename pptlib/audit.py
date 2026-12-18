@@ -287,6 +287,13 @@ def contract_keys(contract):
                     for k, v in contract["properties"].items()]
         if isinstance(contract.get("fields"), (dict, list)):
             return contract_keys(contract["fields"])
+        # Harbor-style contract: {"required_fields": [...]} or {"required": [...]}
+        # (a plain list of field names) is the shape the platform actually injects,
+        # so treat any bare list of names as the field container, not as a single
+        # field called "required_fields".
+        for container in ("required_fields", "required", "field_names", "keys"):
+            if isinstance(contract.get(container), list):
+                return contract_keys(contract[container])
         for k, v in contract.items():
             if str(k).startswith("_"):
                 continue

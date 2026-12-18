@@ -43,6 +43,10 @@ def _metrics(bundle: Path):
     statuses = {s.get("status") for s in slides}
     deck = result.get("presentation") or {}
     preview = result.get("preview") or {}
+    # `preview` is a dict in published bundles but a bare path string in some
+    # intermediate results; normalise so metrics never crash on a str.
+    if not isinstance(preview, dict):
+        preview = {"pdf": preview} if isinstance(preview, str) else {}
     contract = result.get("_contract_mapping") or {}
 
     def passed(cid):

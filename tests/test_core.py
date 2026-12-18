@@ -32,6 +32,19 @@ class CoreTests(unittest.TestCase):
         self.assertIn("items: expected list, got str", report["type_warnings"])
         self.assertEqual(report["missing"], [])
 
+    def test_contract_required_fields_list(self):
+        """Harbor injects {'output_contract': {'required_fields': [...]}}; each name
+        must be a field, not a single field called 'required_fields'."""
+        contract = {"required_fields": ["case_id", "status", "key_findings", "provenance"]}
+        keys = contract_keys(contract)
+        self.assertEqual([k["name"] for k in keys],
+                         ["case_id", "status", "key_findings", "provenance"])
+
+    def test_contract_required_list_alias(self):
+        contract = {"required": ["case_id", "uncertainties"]}
+        self.assertEqual([k["name"] for k in contract_keys(contract)],
+                         ["case_id", "uncertainties"])
+
     def test_evidence_entry(self):
         plan = {
             "title": "A claim",

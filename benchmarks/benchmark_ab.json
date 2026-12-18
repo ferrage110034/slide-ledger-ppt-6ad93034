@@ -1,0 +1,136 @@
+{
+  "schema_version": "slide-ab-comparison/1.0",
+  "baseline": {
+    "bundle": "D:\\第二玻尔·？\\_tmp\\bench\\baseline",
+    "status": "partial",
+    "slides": 8,
+    "evidence_total": 8,
+    "evidence_mapped": 0,
+    "evidence_coverage": 0.0,
+    "evidence_missing": 8,
+    "evidence_verified": 0,
+    "audit_status": "partial",
+    "audit_checks": 25,
+    "audit_passed": 20,
+    "audit_errors": 2,
+    "audit_warnings": 3,
+    "audit_skipped": 0,
+    "audit_pass_rate": 0.8,
+    "render_ok": false,
+    "render_page_match": null,
+    "has_pdf": true,
+    "has_png_previews": false,
+    "quote_verification": true,
+    "numeric_trace": true,
+    "no_unfilled_placeholders": true,
+    "integrity_consistent": true,
+    "contract_missing": 0,
+    "contract_type_warnings": 0,
+    "notes_present": false,
+    "artifact_hashes": true,
+    "version_record": true
+  },
+  "candidate": {
+    "bundle": "D:\\第二玻尔·？\\_tmp\\bench\\skill",
+    "status": "success",
+    "slides": 8,
+    "evidence_total": 8,
+    "evidence_mapped": 8,
+    "evidence_coverage": 1.0,
+    "evidence_missing": 0,
+    "evidence_verified": 0,
+    "audit_status": "success",
+    "audit_checks": 26,
+    "audit_passed": 25,
+    "audit_errors": 0,
+    "audit_warnings": 1,
+    "audit_skipped": 0,
+    "audit_pass_rate": 0.962,
+    "render_ok": false,
+    "render_page_match": null,
+    "has_pdf": true,
+    "has_png_previews": false,
+    "quote_verification": true,
+    "numeric_trace": true,
+    "no_unfilled_placeholders": true,
+    "integrity_consistent": true,
+    "contract_missing": 0,
+    "contract_type_warnings": 0,
+    "notes_present": true,
+    "artifact_hashes": true,
+    "version_record": true
+  },
+  "deltas": {
+    "evidence_coverage": 1.0,
+    "audit_pass_rate": 0.162,
+    "audit_passed": 5,
+    "audit_errors": -2,
+    "audit_warnings": -2,
+    "audit_skipped": 0,
+    "contract_missing": 0,
+    "contract_type_warnings": 0
+  },
+  "booleans": {
+    "render_ok": {
+      "baseline": false,
+      "candidate": false,
+      "change": 0
+    },
+    "render_page_match": {
+      "baseline": null,
+      "candidate": null,
+      "change": null
+    },
+    "has_pdf": {
+      "baseline": true,
+      "candidate": true,
+      "change": 0
+    },
+    "has_png_previews": {
+      "baseline": false,
+      "candidate": false,
+      "change": 0
+    },
+    "quote_verification": {
+      "baseline": true,
+      "candidate": true,
+      "change": 0
+    },
+    "numeric_trace": {
+      "baseline": true,
+      "candidate": true,
+      "change": 0
+    },
+    "no_unfilled_placeholders": {
+      "baseline": true,
+      "candidate": true,
+      "change": 0
+    },
+    "integrity_consistent": {
+      "baseline": true,
+      "candidate": true,
+      "change": 0
+    },
+    "notes_present": {
+      "baseline": false,
+      "candidate": true,
+      "change": 1
+    },
+    "artifact_hashes": {
+      "baseline": true,
+      "candidate": true,
+      "change": 0
+    },
+    "version_record": {
+      "baseline": true,
+      "candidate": true,
+      "change": 0
+    }
+  },
+  "comparable": true,
+  "validity_issues": [],
+  "fairness": {
+    "same_input_required": true,
+    "note": "Only bundles produced from the same case input, with the same tools/permissions, are comparable. The platform supplies the authoritative baseline; this tool reports recomputed metrics only."
+  }
+}
